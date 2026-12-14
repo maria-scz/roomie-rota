@@ -71,23 +71,21 @@ export default function App() {
   return (
     <main>
       <h1>Roomie Rota</h1>
-      <p>Chores split by effort.</p>
+      <p className="tagline">No more fighting over chores !!</p>
 
       <section>
         <h2>Balance</h2>
 
         {roommates.map((roommate) => (
-          <div key={roommate.id}>
-            <p>
-              {roommate.name} · {roommate.effort} pts
-            </p>
-            <div style={{ background: '#eee', height: 10, width: 260 }}>
+          <div className="balance-row" key={roommate.id}>
+            <div className="balance-head">
+              <span>{roommate.name}</span>
+              <span className="muted">{roommate.effort} pts</span>
+            </div>
+            <div className="bar">
               <div
-                style={{
-                  width: `${(roommate.effort / maxEffort) * 100}%`,
-                  background: '#6f9350',
-                  height: 10,
-                }}
+                className="bar-fill"
+                style={{ width: `${(roommate.effort / maxEffort) * 100}%` }}
               />
             </div>
           </div>
@@ -107,19 +105,24 @@ export default function App() {
         <h2>This week</h2>
 
         {assignments.length === 0 ? (
-          <p>Nothing assigned yet.</p>
+          <p className="muted">Nothing assigned yet.</p>
         ) : (
           <ul>
             {assignments.map((assignment) => (
               <li key={assignment.id}>
-                {assignment.chore} — {assignment.roommate}
+                <span>{assignment.chore}</span>
+                <span className="muted">{assignment.roommate}</span>
               </li>
             ))}
           </ul>
         )}
 
-        <button onClick={assignWeek}>Assign this week</button>
-        <button onClick={resetBalance}>Reset balance</button>
+        <div className="actions">
+          <button className="primary" onClick={assignWeek}>
+            Assign this week
+          </button>
+          <button onClick={resetBalance}>Reset balance</button>
+        </div>
       </section>
 
       <section>
@@ -128,7 +131,8 @@ export default function App() {
         <ul>
           {chores.map((chore) => (
             <li key={chore.id}>
-              {chore.name} · {chore.effort} pts
+              <span>{chore.name}</span>
+              <span className="muted">{chore.effort} pts</span>
             </li>
           ))}
         </ul>
