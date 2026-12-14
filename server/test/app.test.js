@@ -105,3 +105,41 @@ test('GET /assignments returns the latest round with names', async () => {
 
     api.stop();
 });
+
+
+test('POST /reset clears efforts and assignments', async () => {
+    const api = await startServer();
+
+    // create roommates
+    await postJson(`${api.url}/roommates`, { name: 'Ana' });
+    await postJson(`${api.url}/roommates`, { name: 'Beto' });
+
+    // create a chore
+    await postJson(`${api.url}/chores`, {
+        name: 'Bathroom',
+        effort: 5
+    });
+
+    // assign chores
+    await fetch(`${api.url}/assign`, { method: 'POST' });
+
+    // reset
+    const resetRes = await fetch(`${api.url}/reset`, {
+        method: 'POST'
+    });
+
+    assert.equal(resetRes.status, 200);
+
+    // check roommate efforts
+    const roommates = await (await fetch(`${api.url}/roommates`)).json();
+
+    assert.equal(roommates[0].effort, 0);
+    assert.equal(roommates[1].effort, 0);
+
+    // check assignment history
+    const assignments = await (await fetch(`${api.url}/assignments`)).json();
+
+    assert.deepEqual(assignments, []);
+
+    api.stop();
+});

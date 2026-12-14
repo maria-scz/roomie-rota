@@ -71,7 +71,7 @@ export default function App() {
   return (
     <main>
       <h1>Roomie Rota</h1>
-      <p>Chores split by effort, not by luck.</p>
+      <p>Chores split by effort.</p>
 
       <section>
         <h2>Balance</h2>
@@ -119,6 +119,7 @@ export default function App() {
         )}
 
         <button onClick={assignWeek}>Assign this week</button>
+        <button onClick={resetBalance}>Reset balance</button>
       </section>
 
       <section>
