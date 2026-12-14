@@ -148,5 +148,17 @@ export function createApp(db) {
         res.json(assignments);
     });
 
+    // POST /reset — wipe the balance and start the season over
+    app.post('/reset', (req, res) => {
+        const reset = db.transaction(() => {
+            db.prepare('DELETE FROM assignments').run();
+            db.prepare('UPDATE roommates SET effort = 0').run();
+        });
+
+        reset();
+
+        res.json({ ok: true });
+    });
+
     return app;
 }
