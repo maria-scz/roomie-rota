@@ -1,7 +1,13 @@
 import { useState, useEffect } from 'react';
 
-// Empty in development, where the Vite proxy handles it. In production
-// Vercel injects the Render URL at build time.
+/**
+ * The whole interface: balance bars, this week's assignments, and the forms
+ * for adding roommates and chores.
+ *
+ * All three resources load together through Promise.all rather than one after
+ * another, and reload after every action, so the bars and the list never show
+ * a state the server does not agree with.
+ */
 const API = import.meta.env.VITE_API_URL ?? '';
 
 export default function App() {

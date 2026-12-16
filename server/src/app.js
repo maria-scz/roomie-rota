@@ -2,14 +2,24 @@ import express from 'express';
 import cors from 'cors';
 import { assignChores } from './logic/rota.js';
 
-// Builds the Express app around an open database, so tests can pass ':memory:'
-// while the real server passes a file.
+/**
+ * Builds the Express app around an open database.
+ *
+ * The database is injected, so tests run against ':memory:' and production
+ * against a file, with no cleanup needed between tests.
+ *
+ * @param {import('better-sqlite3').Database} db
+ * @returns {import('express').Express}
+ */
 export function createApp(db) {
     const app = express();
     app.use(cors());
     app.use(express.json());
 
-    // GET /roommates — all roommates ordered by id
+    /**
+     * GET /roommates — everyone, with their running effort totals, by id.
+     * @returns 200 array of roommates
+     */
     app.get('/roommates', (req, res) => {
         const roommates = db.prepare(`
             SELECT * FROM roommates
@@ -19,7 +29,12 @@ export function createApp(db) {
         res.json(roommates);
     });
 
-    // POST /roommates — create a roommate
+    /**
+     * POST /roommates — add one from { name }. Effort starts at zero.
+     * Responds with the row as stored, not with the request body, so the
+     * client sees the defaults the database filled in.
+     * @returns 201 the new roommate · 400 missing or blank name
+     */
     app.post('/roommates', (req, res) => {
         const { name } = req.body ?? {};
 
@@ -39,7 +54,11 @@ export function createApp(db) {
         res.status(201).json(roommate);
     });
 
-    // GET /chores — all chores, heaviest first
+    /**
+     * GET /chores — all chores, heaviest first, ties broken by id so the
+     * order is the same on every request.
+     * @returns 200 array of chores
+     */
     app.get('/chores', (req, res) => {
         const chores = db.prepare(`
             SELECT * FROM chores
@@ -49,7 +68,12 @@ export function createApp(db) {
         res.json(chores);
     });
 
-    // POST /chores — create a chore
+    /**
+     * POST /chores — add one from { name, effort }.
+     * Effort has to be a positive number: a chore worth zero or less would
+     * distort the balance it is supposed to measure.
+     * @returns 201 the new chore · 400 bad name or effort
+     */
     app.post('/chores', (req, res) => {
         const { name, effort } = req.body ?? {};
 
@@ -73,7 +97,19 @@ export function createApp(db) {
         res.status(201).json(chore);
     });
 
-    // POST /assign — assign chores and save the results
+    /**
+     * POST /assign — run a round and save it.
+     *
+     * Reads the current state, hands it to assignChores, and writes the result
+     * back. The whole write is one transaction: updating everyone's totals and
+     * then failing partway through the assignment rows would leave people
+     * carrying points with no record of what for, and no way to reconstruct it.
+     *
+     * The round is stamped with a full timestamp rather than a date, so two
+     * rounds on the same day stay distinguishable.
+     *
+     * @returns 200 { assignments, totals } · 400 no roommates to assign to
+     */
     app.post('/assign', (req, res) => {
         const roommates = db.prepare(`
             SELECT * FROM roommates
@@ -127,7 +163,11 @@ export function createApp(db) {
         res.json(result);
     });
 
-    // GET /assignments — most recent round with names
+    /**
+     * GET /assignments — the most recent round, with names instead of ids.
+     * The subquery on MAX(assigned_on) is what keeps it to one round.
+     * @returns 200 array of { id, assigned_on, chore, roommate }
+     */
     app.get('/assignments', (req, res) => {
         const assignments = db.prepare(`
             SELECT
@@ -148,7 +188,12 @@ export function createApp(db) {
         res.json(assignments);
     });
 
-    // POST /reset — wipe the balance and start the season over
+    /**
+     * POST /reset — clear the balance and start the season over.
+     * Both operations in one transaction: deleting the history while leaving
+     * the totals standing would be worse than doing nothing.
+     * @returns 200 { ok: true }
+     */
     app.post('/reset', (req, res) => {
         const reset = db.transaction(() => {
             db.prepare('DELETE FROM assignments').run();

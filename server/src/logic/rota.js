@@ -1,28 +1,42 @@
 import { MinHeap } from './heap.js';
 
-// Assigns every chore to whoever has done the least work so far.
-// Heavy chores go first, while there is still room to balance them out.
-// Neither argument is modified — the caller gets new objects back.
+/**
+ * Assigns every chore to whoever has done the least work so far.
+ *
+ * Two rules, and the first is the one that matters: chores are sorted heaviest
+ * first (the LPT heuristic), so the big ones are placed while there is still
+ * room to balance them. Handing them out in arbitrary order leaves no slack to
+ * compensate with.
+ *
+ * Touches neither argument: both are copied before anything happens, so the
+ * caller's data is exactly as they left it.
+ *
+ * @param {{id: number, name: string, effort: number}[]} roommates with their running totals
+ * @param {{id: number, name: string, effort: number}[]} chores
+ * @returns {{assignments: {choreId: number, roommateId: number}[], totals: {id: number, name: string, effort: number}[]}}
+ * @throws {Error} when there are no roommates to assign to
+ *
+ * Time: O(c log c + c log r) — sorting the chores, then one pop and one push
+ * per chore. Space: O(r) for the heap.
+ */
 
 export function assignChores(roommates, chores) {
-    // TODO: if there are no roommates, throw an Error — there is nobody to assign to
+    // if there are no roommates, throw an Error
     if (roommates.length === 0) {
         throw new Error('There are no roommates to assign chores to');
     }
 
-    // TODO: copy chores into a new array and sort it by effort, heaviest first
+    // copy chores into a new array and sort it by effort, heaviest first
     const sortedChores = [...chores].sort((a, b) => b.effort - a.effort);
 
-    // TODO: build a MinHeap and push a copy of every roommate into it
+    // build a MinHeap and push a copy of every roommate into it
     const heap = new MinHeap();
 
     for (const roommate of roommates) {
         heap.push({ ...roommate });
     }
 
-    // TODO: for each chore, pop the lightest roommate, record
-    //       { choreId, roommateId }, add the chore's effort to that roommate,
-    //       and push them back in
+    // for each chore, pop the lightest roommate
     const assignments = [];
 
     for (const chore of sortedChores) {
@@ -38,8 +52,8 @@ export function assignChores(roommates, chores) {
         heap.push(roommate);
     }
 
-    // TODO: return { assignments, totals }, where totals are the roommates
-    //       with their updated effort, sorted by id
+    // return { assignments, totals }, where totals are the roommates
+    // with their updated effort, sorted by id
     const totals = [];
 
     while (heap.size() > 0) {

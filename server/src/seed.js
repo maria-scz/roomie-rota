@@ -11,6 +11,15 @@ const CHORES = [
     { name: 'Water the plants', effort: 1 },
 ];
 
+/**
+ * Inserts three roommates and six chores, but only when the table is empty.
+ *
+ * Render's free tier wipes the disk on every deploy, so without this the demo
+ * link would open an empty apartment. The emptiness check is what keeps
+ * restarts from duplicating everything.
+ *
+ * @param {import('better-sqlite3').Database} db
+ */
 export function seedIfEmpty(db) {
     const { total } = db.prepare('SELECT COUNT(*) AS total FROM roommates').get();
     if (total > 0) return;

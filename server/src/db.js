@@ -1,10 +1,26 @@
 import Database from 'better-sqlite3';
 
-// Opens a SQLite database file, or an in-memory one when the path is ':memory:'.
+/**
+ * Opens the database and creates the schema if it is not there yet.
+ *
+ * Three tables: roommates with their running effort total, chores with their
+ * effort cost, and assignments linking the two with a timestamp.
+ *
+ * The path is a parameter so tests can pass ':memory:' and get a clean
+ * database each time, while the server passes a file.
+ *
+ * @param {string} path a file path, or ':memory:'
+ * @returns {import('better-sqlite3').Database}
+ */
 export function openDb(path) {
     const db = new Database(path);
 
-    // TODO: create table roommates — id, name TEXT, effort INTEGER
+    // SQLite ignores FOREIGN KEY constraints unless they are turned on, per
+    // connection. Nothing in the current routes can violate them — every id
+    // comes from a row we just read — but they guard the day a delete route
+    // exists and could orphan an assignment.
+    db.pragma('foreign_keys = ON');
+
     db.exec(`
         CREATE TABLE IF NOT EXISTS roommates (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -12,7 +28,7 @@ export function openDb(path) {
             effort INTEGER NOT NULL DEFAULT 0
         );
     `);
-    // TODO: create table chores — id, name TEXT, effort INTEGER
+
     db.exec(`
         CREATE TABLE IF NOT EXISTS chores (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -21,8 +37,6 @@ export function openDb(path) {
         );
     `);
 
-    // TODO: create table assignments — id, chore_id INTEGER,
-    //       roommate_id INTEGER, assigned_on TEXT
     db.exec(`
         CREATE TABLE IF NOT EXISTS assignments (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
