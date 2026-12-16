@@ -16,6 +16,8 @@ Roomie Rota weighs chores by effort and hands each one to whoever has done the l
 - Shows the balance as bars, so you can see at a glance whether it's fair.
 - Lets you add roommates and chores, and reset the whole thing.
 
+![Three roommates with equal 5-point loads and the week's chore assignments](docs/screenshot.png)
+
 ## How the assignment works ⚖️
 
 Two rules, and the second one is the obvious one:
